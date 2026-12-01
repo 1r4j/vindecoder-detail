@@ -81,10 +81,13 @@ app.use(generalLimiter);
 // Configure CORS for Google Sign-In with proper headers
 const corsOptions = {
   origin: function(origin, callback) {
+    // FRONTEND_URL may be a comma-separated list, e.g.
+    // "https://your-app.vercel.app,https://other-domain.com"
     const allowedOrigins = [
       'http://localhost:5173',
       'http://localhost:3000',
-      frontendUrl
+      'https://vindecoder-detail-uqji.vercel.app',
+      ...frontendUrl.split(',').map(u => u.trim()).filter(Boolean)
     ];
 
     if (!origin || allowedOrigins.includes(origin)) {
