@@ -22,6 +22,9 @@ export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
   const [serviceDate, setServiceDate] = useState(new Date().toISOString().split('T')[0]);
   const [invoiceNotes, setInvoiceNotes] = useState('');
 
+  const [selectedServices, setSelectedServices] = useState([]);
+  const [customService, setCustomService] = useState({ name: '', description: '', price: '' });
+
   // Detail options are line items: ticking one adds it to the selected services with a price.
   const DETAIL_PREFIX = 'detail-';
   const isDetailSelected = (label) => selectedServices.some(s => s.id === `${DETAIL_PREFIX}${label}`);
@@ -45,9 +48,6 @@ export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
   const unpricedServices = selectedServices.filter(
     s => s.defaultPrice === '' || s.defaultPrice === null || s.defaultPrice === undefined || isNaN(Number(s.defaultPrice))
   );
-
-  const [selectedServices, setSelectedServices] = useState([]);
-  const [customService, setCustomService] = useState({ name: '', description: '', price: '' });
 
   const [preview, setPreview] = useState(false);
   const [nextInvoiceNumber, setNextInvoiceNumber] = useState('INV-00001');
