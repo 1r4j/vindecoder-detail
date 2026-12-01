@@ -24,6 +24,8 @@ const DETAIL_OPTIONS = [
   { label: 'Others',      match: null,            row: 2, box: 129.5, text: 137.0 },
 ];
 
+export const DETAIL_OPTION_LABELS = DETAIL_OPTIONS.map((o) => o.label);
+
 const ROW_Y = { 1: 137.9, 2: 145.6 }; // vertical centre of each detail-option row
 const POLICY_RUNS = [
   { text: 'WC Auto Spa Policy: ', bold: true, size: 11 },
@@ -64,6 +66,7 @@ export function buildInvoiceLayout({
   vehicle = {},
   customer = {},
   services = [],
+  detailOptions,
   invoiceDate,
   notes,
   total = 0,
@@ -136,8 +139,12 @@ export function buildInvoiceLayout({
   const matchedAny = (re) => serviceNames.some((n) => re.test(n));
   const otherNames = DETAIL_OPTIONS.filter((o) => o.match).map((o) => o.match);
   const unmatched = serviceNames.some((n) => n && !otherNames.some((re) => re.test(n)));
+  // Prefer the boxes the user ticked; fall back to matching service names for older invoices.
+  const ticked = Array.isArray(detailOptions) ? new Set(detailOptions) : null;
   DETAIL_OPTIONS.forEach((o) => {
-    const checked = o.match ? matchedAny(o.match) : unmatched;
+    const checked = ticked
+      ? ticked.has(o.label)
+      : o.match ? matchedAny(o.match) : unmatched;
     const y = ROW_Y[o.row];
     box(o.box, y - 1.7, checked);
     text(o.text, y + 1.5, o.label, { size: 11 });

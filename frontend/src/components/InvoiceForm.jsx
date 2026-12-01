@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { invoiceService, customerService, servicesService, settingsService } from '../services/api';
 import InvoicePreview from './InvoicePreview';
+import { DETAIL_OPTION_LABELS } from '../utils/invoiceLayout';
 
 export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
   const [step, setStep] = useState(1);
@@ -20,6 +21,7 @@ export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
   const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().split('T')[0]);
   const [serviceDate, setServiceDate] = useState(new Date().toISOString().split('T')[0]);
   const [invoiceNotes, setInvoiceNotes] = useState('');
+  const [detailOptions, setDetailOptions] = useState([]);
 
   const [selectedServices, setSelectedServices] = useState([]);
   const [customService, setCustomService] = useState({ name: '', description: '', price: '' });
@@ -168,7 +170,8 @@ export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
         taxRate: appliedTaxRate,
         discount: 0,
         total: Math.round(total * 100) / 100,
-        notes: invoiceNotes
+        notes: invoiceNotes,
+        detailOptions
       };
 
       const response = await invoiceService.create(invoiceData);
@@ -196,6 +199,7 @@ export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
     setNewCustomer(false);
     setSelectedServices([]);
     setInvoiceNotes('');
+    setDetailOptions([]);
   };
 
   if (!vehicle) {
@@ -222,6 +226,7 @@ export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
         invoiceDate={invoiceDate}
         serviceDate={serviceDate}
         notes={invoiceNotes}
+        detailOptions={detailOptions}
         subtotal={subtotal}
         tax={tax}
         total={total}
@@ -497,6 +502,22 @@ export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
                   </div>
 
                   <div style={{ marginBottom: '24px', paddingBottom: '24px', borderBottom: '1px solid var(--border)' }}>
+                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500' }}>Detail Options</label>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 20px', marginBottom: '24px' }}>
+                      {DETAIL_OPTION_LABELS.map((label) => (
+                        <label key={label} style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                          <input
+                            type="checkbox"
+                            checked={detailOptions.includes(label)}
+                            onChange={(e) => setDetailOptions(prev =>
+                              e.target.checked ? [...prev, label] : prev.filter(l => l !== label)
+                            )}
+                          />
+                          {label}
+                        </label>
+                      ))}
+                    </div>
+
                     <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500' }}>Notes</label>
                     <textarea
                       value={invoiceNotes}

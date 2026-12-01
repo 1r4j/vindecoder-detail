@@ -156,6 +156,7 @@ export default function InvoiceHistory() {
           vehicle,
           customer,
           services: invoice.items || [],
+          detailOptions: invoice.detailOptions,
           invoiceDate: invoice.invoiceDate,
           serviceDate: invoice.serviceDate,
           notes: invoice.notes,

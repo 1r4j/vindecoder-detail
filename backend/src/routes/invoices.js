@@ -12,7 +12,7 @@ const generateInvoiceNumber = () => {
 
 router.post('/', (req, res) => {
   try {
-    const { customerId, vin, year, make, model, color, bodyType, invoiceDate, serviceDate, items, subtotal, tax, taxRate, discount, total, notes } = req.body;
+    const { customerId, vin, year, make, model, color, bodyType, invoiceDate, serviceDate, items, subtotal, tax, taxRate, discount, total, notes, detailOptions } = req.body;
     const userId = req.userId;
 
     if (!customerId || !vin || !items || items.length === 0) {
@@ -43,6 +43,7 @@ router.post('/', (req, res) => {
       total,
       status: 'pending',
       notes: notes || '',
+      detailOptions: Array.isArray(detailOptions) ? detailOptions.filter(d => typeof d === 'string') : [],
       items: items,
       createdAt: new Date().toISOString()
     };
