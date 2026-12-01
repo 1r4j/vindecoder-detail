@@ -157,6 +157,7 @@ export default function InvoiceHistory() {
           customer,
           services: invoice.items || [],
           detailOptions: invoice.detailOptions,
+          paymentMethod: invoice.paymentMethod,
           invoiceDate: invoice.invoiceDate,
           serviceDate: invoice.serviceDate,
           notes: invoice.notes,

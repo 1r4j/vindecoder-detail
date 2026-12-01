@@ -26,6 +26,8 @@ const DETAIL_OPTIONS = [
 
 export const DETAIL_OPTION_LABELS = DETAIL_OPTIONS.map((o) => o.label);
 
+export const PAYMENT_METHODS = ['Credit Card', 'Check', 'Cash'];
+
 const ROW_Y = { 1: 137.9, 2: 145.6 }; // vertical centre of each detail-option row
 const POLICY_RUNS = [
   { text: 'WC Auto Spa Policy: ', bold: true, size: 11 },
@@ -67,6 +69,7 @@ export function buildInvoiceLayout({
   customer = {},
   services = [],
   detailOptions,
+  paymentMethod,
   invoiceDate,
   notes,
   total = 0,
@@ -159,11 +162,11 @@ export function buildInvoiceLayout({
   line(114.9, 181.6, R, 181.6);
 
   text(58.5, 172.4, 'PAYMENT METHOD', { size: 14, bold: true, align: 'center' });
-  box(16.9, 177.0, false);
+  box(16.9, 177.0, paymentMethod === 'Credit Card');
   text(22.0, 180.2, 'CREDIT CARD', { size: 11 });
-  box(66.7, 177.0, false);
+  box(66.7, 177.0, paymentMethod === 'Check');
   text(73.1, 180.2, 'CHECK', { size: 11 });
-  box(16.9, 184.2, false);
+  box(16.9, 184.2, paymentMethod === 'Cash');
   text(23.0, 187.4, 'CASH', { size: 11 });
 
   text(139.5, 172.4, 'AMOUNT', { size: 13, align: 'center' });

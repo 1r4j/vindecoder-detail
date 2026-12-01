@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { invoiceService, customerService, servicesService, settingsService } from '../services/api';
 import InvoicePreview from './InvoicePreview';
-import { DETAIL_OPTION_LABELS } from '../utils/invoiceLayout';
+import { DETAIL_OPTION_LABELS, PAYMENT_METHODS } from '../utils/invoiceLayout';
 
 export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
   const [step, setStep] = useState(1);
@@ -21,6 +21,7 @@ export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
   const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().split('T')[0]);
   const [serviceDate, setServiceDate] = useState(new Date().toISOString().split('T')[0]);
   const [invoiceNotes, setInvoiceNotes] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('');
 
   const [selectedServices, setSelectedServices] = useState([]);
   const [customService, setCustomService] = useState({ name: '', description: '', price: '' });
@@ -198,7 +199,8 @@ export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
         discount: 0,
         total: Math.round(total * 100) / 100,
         notes: invoiceNotes,
-        detailOptions
+        detailOptions,
+        paymentMethod
       };
 
       const response = await invoiceService.create(invoiceData);
@@ -226,6 +228,7 @@ export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
     setNewCustomer(false);
     setSelectedServices([]);
     setInvoiceNotes('');
+    setPaymentMethod('');
   };
 
   if (!vehicle) {
@@ -253,6 +256,7 @@ export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
         serviceDate={serviceDate}
         notes={invoiceNotes}
         detailOptions={detailOptions}
+        paymentMethod={paymentMethod}
         subtotal={subtotal}
         tax={tax}
         total={total}
@@ -554,6 +558,23 @@ export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
                         </option>
                       ))}
                     </select>
+                  </div>
+
+                  <div style={{ marginBottom: '24px', paddingBottom: '24px', borderBottom: '1px solid var(--border)' }}>
+                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500' }}>Payment Method</label>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 24px' }}>
+                      {PAYMENT_METHODS.map((method) => (
+                        <label key={method} style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                          <input
+                            type="checkbox"
+                            checked={paymentMethod === method}
+                            onChange={() => setPaymentMethod(paymentMethod === method ? '' : method)}
+                            style={{ width: '18px', height: '18px', cursor: 'pointer' }}
+                          />
+                          {method}
+                        </label>
+                      ))}
+                    </div>
                   </div>
 
                   <div style={{ marginBottom: '24px', paddingBottom: '24px', borderBottom: '1px solid var(--border)' }}>
