@@ -21,7 +21,30 @@ export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
   const [invoiceDate, setInvoiceDate] = useState(new Date().toISOString().split('T')[0]);
   const [serviceDate, setServiceDate] = useState(new Date().toISOString().split('T')[0]);
   const [invoiceNotes, setInvoiceNotes] = useState('');
-  const [detailOptions, setDetailOptions] = useState([]);
+
+  // Detail options are line items: ticking one adds it to the selected services with a price.
+  const DETAIL_PREFIX = 'detail-';
+  const isDetailSelected = (label) => selectedServices.some(s => s.id === `${DETAIL_PREFIX}${label}`);
+  const detailOptions = selectedServices
+    .filter(s => String(s.id).startsWith(DETAIL_PREFIX))
+    .map(s => s.name);
+  const toggleDetailOption = (label) => {
+    const id = `${DETAIL_PREFIX}${label}`;
+    if (isDetailSelected(label)) {
+      setSelectedServices(prev => prev.filter(s => s.id !== id));
+    } else {
+      setSelectedServices(prev => [...prev, { id, name: label, description: '', quantity: 1, defaultPrice: '' }]);
+    }
+  };
+  const handlePriceChange = (serviceId, value) => {
+    setSelectedServices(prev =>
+      prev.map(s => s.id === serviceId ? { ...s, defaultPrice: value === '' ? '' : parseFloat(value) } : s)
+    );
+  };
+  // Every picked service needs a price before the invoice can be reviewed or saved.
+  const unpricedServices = selectedServices.filter(
+    s => s.defaultPrice === '' || s.defaultPrice === null || s.defaultPrice === undefined || isNaN(Number(s.defaultPrice))
+  );
 
   const [selectedServices, setSelectedServices] = useState([]);
   const [customService, setCustomService] = useState({ name: '', description: '', price: '' });
@@ -144,6 +167,10 @@ export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
         throw new Error('Please add at least one service');
       }
 
+      if (unpricedServices.length > 0) {
+        throw new Error(`Enter a price for: ${unpricedServices.map(s => s.name).join(', ')}`);
+      }
+
       const { subtotal, tax } = calculateTotals();
       const total = subtotal + tax;
       const appliedTaxRate = selectedTaxRate?.rate ?? 8;
@@ -199,7 +226,6 @@ export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
     setNewCustomer(false);
     setSelectedServices([]);
     setInvoiceNotes('');
-    setDetailOptions([]);
   };
 
   if (!vehicle) {
@@ -405,6 +431,24 @@ export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
                   ))}
                 </div>
 
+                <div style={{ marginBottom: '16px', padding: '16px', border: '1px solid var(--border)', borderRadius: '6px' }}>
+                  <h4 style={{ marginBottom: '12px' }}>Detail Options</h4>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '8px' }}>
+                    {DETAIL_OPTION_LABELS.map((label) => (
+                      <label key={label} style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+                        <input
+                          type="checkbox"
+                          checked={isDetailSelected(label)}
+                          onChange={() => toggleDetailOption(label)}
+                          style={{ width: '18px', height: '18px', cursor: 'pointer' }}
+                        />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {isDetailSelected('Others') && (
                 <div style={{ marginBottom: '16px', padding: '16px', backgroundColor: 'var(--light)', borderRadius: '6px' }}>
                   <h4 style={{ marginBottom: '12px' }}>Add Custom Service</h4>
                   <div style={{ display: 'grid', gap: '12px' }}>
@@ -438,6 +482,7 @@ export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
                     </button>
                   </div>
                 </div>
+                )}
               </div>
 
               {selectedServices.length > 0 && (
@@ -467,7 +512,17 @@ export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
                               style={{ width: '50px', padding: '6px', borderRadius: '4px', border: '1px solid var(--border)' }}
                             />
                           </td>
-                          <td>{settings?.currency || '$'}{(service.defaultPrice || 0).toFixed(2)}</td>
+                          <td>
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              placeholder="Price"
+                              value={service.defaultPrice ?? ''}
+                              onChange={(e) => handlePriceChange(service.id, e.target.value)}
+                              style={{ width: '100px', padding: '6px', borderRadius: '4px', border: '1px solid var(--border)' }}
+                            />
+                          </td>
                           <td>{settings?.currency || '$'}{((service.defaultPrice || 0) * (service.quantity || 1)).toFixed(2)}</td>
                           <td>
                             <button
@@ -502,22 +557,6 @@ export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
                   </div>
 
                   <div style={{ marginBottom: '24px', paddingBottom: '24px', borderBottom: '1px solid var(--border)' }}>
-                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500' }}>Detail Options</label>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 20px', marginBottom: '24px' }}>
-                      {DETAIL_OPTION_LABELS.map((label) => (
-                        <label key={label} style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
-                          <input
-                            type="checkbox"
-                            checked={detailOptions.includes(label)}
-                            onChange={(e) => setDetailOptions(prev =>
-                              e.target.checked ? [...prev, label] : prev.filter(l => l !== label)
-                            )}
-                          />
-                          {label}
-                        </label>
-                      ))}
-                    </div>
-
                     <label style={{ display: 'block', marginBottom: '8px', fontWeight: '500' }}>Notes</label>
                     <textarea
                       value={invoiceNotes}
@@ -550,7 +589,8 @@ export default function InvoiceForm({ vehicle, onInvoiceCreated }) {
                       type="button"
                       className="btn-primary"
                       onClick={() => setPreview(true)}
-                      disabled={!selectedCustomerId && !newCustomer}
+                      disabled={(!selectedCustomerId && !newCustomer) || unpricedServices.length > 0}
+                      title={unpricedServices.length > 0 ? 'Enter a price for every selected service' : undefined}
                     >
                       Review Invoice
                     </button>
