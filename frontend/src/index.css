@@ -165,6 +165,23 @@ input, textarea, select {
   appearance: none;
 }
 
+/* Checkboxes keep their native look; the general input rule above would hide the check mark */
+input[type="checkbox"] {
+  -webkit-appearance: checkbox;
+  -moz-appearance: checkbox;
+  appearance: auto;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: initial;
+  border-radius: 0;
+  background: initial;
+  cursor: pointer;
+  accent-color: var(--primary);
+}
+
 input:hover, textarea:hover, select:hover {
   border-color: var(--primary-light);
 }
