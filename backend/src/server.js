@@ -18,6 +18,10 @@ import { authMiddleware } from './middleware/auth.js';
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Railway (and most hosts) sit behind one reverse proxy. Trust exactly one hop
+// so express-rate-limit uses the real client IP from X-Forwarded-For.
+app.set('trust proxy', 1);
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Get Vercel URL from environment or use localhost
